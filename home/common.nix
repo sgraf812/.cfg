@@ -195,7 +195,6 @@
     shellAliases = {
       cdc = "cd ~/code/nix/config";
       cld = "claudeWrap claude";
-      cdnix = "cd ~/code/nix/nixpkgs && git checkout master && git pull";
       nix-zsh = "nix-shell --command zsh";
       nix-stray-roots = "nix-store --gc --print-roots | egrep -v '^(/nix/var|/run/\\w+-system|\\{memory)' | cut -d' ' -f1";
       tmux-display = "export DISPLAY=$(tmux show-env | sed -n 's/^DISPLAY=//p')";
@@ -206,7 +205,7 @@
       exf = "fzf --exact"; # not FuZzy, but EXact
       less = ''\less -XFR'';
       info = "info --vi-keys";
-      ls = "eza --color=automatic";
+      ls = "eza --color=auto";
       l = "ls -l";
       ll = "l --group --header --links --extended --git";
       la = "ll -a";

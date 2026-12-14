@@ -12,7 +12,6 @@
   home.packages = with pkgs; [
     bandwhich
     bat
-    bench
     # Don't install binutils here; it will interfere with Ubuntu's ld/binutils install. Set it in private.nix instead
     # binutils # ar and stuff
     bottom # alternative to top
@@ -252,11 +251,11 @@
     enable = true;
     enableZshIntegration = true;
     defaultCommand = "fd --type f";
-    fileWidgetCommand = "fd --type f";
-    fileWidgetOptions = [ "--preview '${pkgs.bat}/bin/bat {}'" ];
-    changeDirWidgetCommand = "fd --type d";
-    changeDirWidgetOptions = [ "--preview '${pkgs.tree}/bin/tree -C {} | head -200'" ];
-    historyWidgetOptions = [ "--sort" "--exact" ];
+    fileWidget.command = "fd --type f";
+    fileWidget.options = [ "--preview '${pkgs.bat}/bin/bat {}'" ];
+    changeDirWidget.command = "fd --type d";
+    changeDirWidget.options = [ "--preview '${pkgs.tree}/bin/tree -C {} | head -200'" ];
+    historyWidget.options = [ "--sort" "--exact" ];
     tmux.enableShellIntegration = true;
   };
 

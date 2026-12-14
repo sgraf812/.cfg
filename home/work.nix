@@ -4,6 +4,7 @@
   imports = [
     ./common.nix
     ./modules/kitty.nix
+    ./modules/disk-watch.nix
   ];
 
   targets.genericLinux.enable = true;

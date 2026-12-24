@@ -100,8 +100,8 @@ in
       package = pkgs.papirus-icon-theme;
     };
     theme = {
-      name = "Plata-Noir-Compact";
-      package = pkgs.plata-theme;
+      name = "Materia-dark-compact";
+      package = pkgs.materia-theme;
     };
     gtk4.theme = config.gtk.theme;
   };

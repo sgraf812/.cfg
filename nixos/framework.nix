@@ -192,6 +192,8 @@
     #media-session.enable = true;
   };
 
+  programs.steam.enable = true;
+
   hardware.bluetooth.enable = true;
 
   # Enable the X11 windowing system.

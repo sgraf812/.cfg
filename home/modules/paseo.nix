@@ -34,8 +34,9 @@ in
       Environment = [
         "PASEO_HOME=%h/.paseo"
         "PASEO_LISTEN=unix://%t/paseo/daemon.sock"
-        # Paseo enables the relay if config.json has no value for it.
-        "PASEO_RELAY_ENABLED=false"
+        # The phone connects through relay.paseo.sh, end-to-end encrypted. The
+        # link from `paseo daemon pair` gives full access to the daemon.
+        "PASEO_RELAY_ENABLED=true"
         "PATH=%h/.nix-profile/bin:%h/.elan/bin:/run/wrappers/bin:/run/current-system/sw/bin:/usr/bin:/bin"
       ];
       WorkingDirectory = "%h/code/lean";

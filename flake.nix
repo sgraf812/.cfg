@@ -13,6 +13,7 @@
     #nofib.flake = false;
     cursor.url = "github:sgraf812/cursor-nixos-flake";
     claude-code.url = "github:sadjow/claude-code-nix";
+    paseo.url = "github:getpaseo/paseo/v0.22.4";
   };
 
   # Taken from https://github.com/davidtwco/veritas/blob/master/flake.nix
@@ -178,7 +179,7 @@
       homeManagerConfigurations = mapAttrs' mkHomeManagerConfiguration {
         nixos-framework = { system = "x86_64-linux"; config = ./home/nixos.nix; };
         chonk2 = { system = "x86_64-linux"; config = ./home/work.nix; };
-        chungus = { system = "x86_64-linux"; config = ./home/work.nix; };
+        chungus = { system = "x86_64-linux"; config = ./home/chungus.nix; };
         Sebastian-PC = { system = "x86_64-linux"; config = ./home/pengwin.nix; };
       };
 

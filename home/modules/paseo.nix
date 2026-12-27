@@ -1,8 +1,8 @@
 # Paseo daemon on 127.0.0.1:6767. The daemon, its agents and its terminals run
-# in claudeSandbox and can write to ~/code/lean.
+# in aiSandbox and can write to ~/code/lean.
 #
 # Set the password before the first start: paseo daemon set-password
-{ pkgs, inputs, claudeSandbox, ... }:
+{ pkgs, inputs, aiSandboxUnscoped, ... }:
 
 let
   paseo = inputs.paseo.packages.${pkgs.stdenv.hostPlatform.system}.paseo;
@@ -53,7 +53,7 @@ in
       RuntimeDirectory = "paseo";
       RuntimeDirectoryMode = "0700";
       ExecStartPre = "${requirePassword}";
-      ExecStart = "${claudeSandbox}/bin/claudeSandbox --hostname %H --bind %h/.paseo %h/.paseo --bind %t/paseo %t/paseo ${paseo}/bin/paseo daemon run";
+      ExecStart = "${aiSandboxUnscoped} --hostname %H --bind %h/.paseo %h/.paseo --bind %t/paseo %t/paseo ${paseo}/bin/paseo daemon run";
       MemoryMax = "40G";
       Restart = "on-failure";
       RestartSec = 5;

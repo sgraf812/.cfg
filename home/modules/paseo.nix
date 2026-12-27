@@ -39,7 +39,11 @@ in
   home.packages = [ cli ];
 
   systemd.user.services.paseo = {
-    Unit.Description = "Paseo daemon for coding agents";
+    Unit = {
+      Description = "Paseo daemon for coding agents";
+      # `paseo daemon set-password` creates the file.
+      ConditionPathExists = "%h/.paseo/config.json";
+    };
 
     Service = {
       Environment = [

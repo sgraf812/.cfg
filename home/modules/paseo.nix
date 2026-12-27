@@ -3,7 +3,7 @@
 # and can write to ~/code/lean.
 #
 # Clients connect through the relay. To add one, run `paseo daemon pair`.
-{ pkgs, inputs, aiSandboxUnscoped, ... }:
+{ pkgs, inputs, aiSandbox, ... }:
 
 let
   paseo = inputs.paseo.packages.${pkgs.stdenv.hostPlatform.system}.paseo;
@@ -43,8 +43,10 @@ in
       RuntimeDirectory = "paseo";
       RuntimeDirectoryMode = "0700";
       ExecStartPre = "${pkgs.coreutils}/bin/mkdir -p -m 700 %h/.paseo";
-      ExecStart = "${aiSandboxUnscoped} --hostname %H --bind %h/.paseo %h/.paseo --bind %t/paseo %t/paseo ${paseo}/bin/paseo daemon run";
-      MemoryMax = "40G";
+      ExecStart = "${aiSandbox}/bin/aiSandbox --hostname %H --bind %h/.paseo %h/.paseo --bind %t/paseo %t/paseo ${paseo}/bin/paseo daemon run";
+      Slice = "ai.slice";
+      # An out-of-memory kill in one agent leaves the daemon running.
+      OOMPolicy = "continue";
       Restart = "on-failure";
       RestartSec = 5;
     };

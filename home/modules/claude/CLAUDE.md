@@ -159,6 +159,8 @@ stop and ask for permission before falling back to a `Meta` function.
   ~/.elan/bin/lake build <target>`. For lean4 `make`/`ctest`, pass `-j@JOBS@`
   in the same scope. The properties are sized to this machine by home-manager;
   do not change them.
+  If `/proc/self/cgroup` contains `/ai.slice/`, omit `systemd-run` and its
+  options: the limit already applies.
 - Set a `maxHeartbeats` bound and keep it near the default. A declaration that
   needs a raised limit is telling you the proof is slow, not that the limit is
   wrong; treat a heartbeat timeout as a bottleneck to fix.

@@ -1,14 +1,16 @@
-# aiSandbox [BWRAP_OPTION..] CMD: run CMD in a bubblewrap sandbox with a memory
-# limit. $PWD, ~/code/lean/lean4, ~/.elan, ~/.cache and the Claude state are
-# writable.
+# aiSandbox [BWRAP_OPTION..] CMD: run CMD in a bubblewrap sandbox in ai.slice.
+# $PWD, ~/code/lean/lean4, ~/.elan, ~/.cache and the Claude state are writable.
 #
 # gh authenticates with the token in ~/.config/aiSandbox/github-token (mode 0600).
 { pkgs, ... }:
 
 let
-  # aiSandbox without the systemd scope, for units that set their own limit.
-  aiSandboxUnscoped = pkgs.writeShellScript "aiSandboxUnscoped" ''
+  aiSandbox = pkgs.writeShellScriptBin "aiSandbox" ''
     set -eu
+    if [[ $(</proc/self/cgroup) != */ai.slice/* ]]; then
+      exec systemd-run --user --scope --quiet --slice=ai.slice "$0" "$@"
+    fi
+
     state=/tmp/aiSandbox-$USER
     # Fails if another user owns the directory.
     ${pkgs.coreutils}/bin/install -d -m 700 "$state" "$state/tmp" "$state/home"
@@ -45,13 +47,18 @@ let
       --bind "$PWD" "$PWD" \
       "$@"
   '';
-
-  aiSandbox = pkgs.writeShellScriptBin "aiSandbox" ''
-    exec systemd-run --user --scope --quiet -p MemoryMax=40G \
-      ${aiSandboxUnscoped} "$@"
-  '';
 in
 {
   home.packages = [ aiSandbox ];
-  _module.args = { inherit aiSandboxUnscoped; };
+  _module.args = { inherit aiSandbox; };
+
+  # All AI processes share this memory limit.
+  systemd.user.slices.ai = {
+    Unit.Description = "AI agents and their builds";
+    Slice = {
+      MemoryMax = "40G";
+      MemorySwapMax = "0";
+      CPUWeight = 50;
+    };
+  };
 }

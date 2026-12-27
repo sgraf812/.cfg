@@ -3,7 +3,7 @@
 {
   imports = [
     modules/claude.nix
-    modules/claude-sandbox.nix
+    modules/ai-sandbox.nix
     modules/ghc-dev.nix
     modules/kakoune.nix
     modules/lazygit.nix
@@ -171,7 +171,7 @@
     };
     shellAliases = {
       cdc = "cd ~/code/nix/config";
-      cld = "claudeWrap claude";
+      cld = "aiSandbox claude";
       nix-zsh = "nix-shell --command zsh";
       nix-stray-roots = "nix-store --gc --print-roots | egrep -v '^(/nix/var|/run/\\w+-system|\\{memory)' | cut -d' ' -f1";
       tmux-display = "export DISPLAY=$(tmux show-env | sed -n 's/^DISPLAY=//p')";

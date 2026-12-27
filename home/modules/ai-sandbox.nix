@@ -1,19 +1,20 @@
-# claudeSandbox [BWRAP_OPTION..] CMD: run CMD in a bubblewrap sandbox in which
-#   $PWD, ~/code/lean/lean4, ~/.elan, ~/.cache and the Claude state are writable.
-# claudeWrap: claudeSandbox in a systemd scope with a memory limit.
+# aiSandbox [BWRAP_OPTION..] CMD: run CMD in a bubblewrap sandbox with a memory
+# limit. $PWD, ~/code/lean/lean4, ~/.elan, ~/.cache and the Claude state are
+# writable.
 #
-# gh authenticates with the token in ~/.config/claudeWrap/github-token (mode 0600).
+# gh authenticates with the token in ~/.config/aiSandbox/github-token (mode 0600).
 { pkgs, ... }:
 
 let
-  claudeSandbox = pkgs.writeShellScriptBin "claudeSandbox" ''
+  # aiSandbox without the systemd scope, for units that set their own limit.
+  aiSandboxUnscoped = pkgs.writeShellScript "aiSandboxUnscoped" ''
     set -eu
-    state=/tmp/claude-$USER
+    state=/tmp/aiSandbox-$USER
     # Fails if another user owns the directory.
     ${pkgs.coreutils}/bin/install -d -m 700 "$state" "$state/tmp" "$state/home"
 
     runtime=''${XDG_RUNTIME_DIR:-/run/user/$(${pkgs.coreutils}/bin/id -u)}
-    token=$HOME/.config/claudeWrap/github-token
+    token=$HOME/.config/aiSandbox/github-token
     if [ -r "$token" ]; then
       GITHUB_TOKEN=$(<"$token")
       export GITHUB_TOKEN
@@ -45,12 +46,12 @@ let
       "$@"
   '';
 
-  claudeWrap = pkgs.writeShellScriptBin "claudeWrap" ''
+  aiSandbox = pkgs.writeShellScriptBin "aiSandbox" ''
     exec systemd-run --user --scope --quiet -p MemoryMax=40G \
-      ${claudeSandbox}/bin/claudeSandbox "$@"
+      ${aiSandboxUnscoped} "$@"
   '';
 in
 {
-  home.packages = [ claudeSandbox claudeWrap ];
-  _module.args = { inherit claudeSandbox; };
+  home.packages = [ aiSandbox ];
+  _module.args = { inherit aiSandboxUnscoped; };
 }

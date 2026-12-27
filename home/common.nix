@@ -3,6 +3,7 @@
 {
   imports = [
     modules/claude.nix
+    modules/claude-sandbox.nix
     modules/ghc-dev.nix
     modules/kakoune.nix
     modules/lazygit.nix
@@ -52,29 +53,6 @@
     uv
     xclip # Maybe use clipit instead?
     xdg-utils
-
-    (writeShellScriptBin "claudeWrap" ''
-      exec ${bubblewrap}/bin/bwrap \
-          --hostname bubblewrap --unshare-uts \
-          --ro-bind / / \
-          --tmpfs /tmp \
-          --dev /dev \
-          --proc /proc \
-          --tmpfs /home \
-          --ro-bind $HOME/.elan $HOME/.elan \
-          --ro-bind $HOME/.nix-profile $HOME/.nix-profile \
-          --ro-bind $HOME/.local $HOME/.local \
-          --ro-bind $HOME/.cursor-server $HOME/.cursor-server \
-          --ro-bind $HOME/code/lean $HOME/code/lean \
-          --ro-bind $HOME/.config/git $HOME/.config/git \
-          --ro-bind $HOME/.config/gh/hosts.yml $HOME/.config/gh/hosts.yml \
-          --bind-try $HOME/code/lean/lean4 $HOME/code/lean/lean4 \
-          --bind $HOME/.claude $HOME/.claude \
-          --bind $HOME/.cache $HOME/.cache \
-          --bind $HOME/.claude.json $HOME/.claude.json \
-          --bind "$PWD" "$PWD" \
-          "$@"
-    '')
   ];
 
   programs.command-not-found.enable = true;

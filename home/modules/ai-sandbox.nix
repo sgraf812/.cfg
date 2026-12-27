@@ -1,5 +1,6 @@
 # aiSandbox [BWRAP_OPTION..] CMD: run CMD in a bubblewrap sandbox in ai.slice.
-# $PWD, ~/code/lean/lean4, ~/.elan, ~/.cache and the Claude state are writable.
+# $PWD, ~/code/lean/lean4, ~/code/nix/config, ~/.elan, ~/.cache and the Claude
+# state are writable.
 #
 # gh authenticates with the token in ~/.config/aiSandbox/github-token (mode 0600).
 { pkgs, ... }:
@@ -41,6 +42,7 @@ let
       --ro-bind-try "$HOME/.zuliprc" "$HOME/.zuliprc" \
       --ro-bind-try "$HOME/code/lean" "$HOME/code/lean" \
       --bind-try "$HOME/code/lean/lean4" "$HOME/code/lean/lean4" \
+      --bind-try "$HOME/code/nix/config" "$HOME/code/nix/config" \
       --bind "$HOME/.claude" "$HOME/.claude" \
       --bind "$HOME/.cache" "$HOME/.cache" \
       --bind "$HOME/.claude.json" "$HOME/.claude.json" \

@@ -1,6 +1,6 @@
 # Paseo daemon on the Unix socket $XDG_RUNTIME_DIR/paseo/daemon.sock, which only
 # this user can reach. The daemon, its agents and its terminals run in aiSandbox
-# and can write to ~/code/lean.
+# and can write to ~/code/lean and ~/code/nix/config.
 #
 # Clients connect through the relay. To add one, run `paseo daemon pair`.
 { pkgs, inputs, aiSandbox, ... }:
@@ -16,7 +16,7 @@ let
       # MainPID is bwrap outside the namespaces. Its child is bwrap inside them.
       inner=$(${pkgs.procps}/bin/pgrep -o -P "$pid")
       cwd=$PWD
-      case $cwd/ in "$HOME"/code/lean/*) ;; *) cwd=$HOME/code/lean ;; esac
+      case $cwd/ in "$HOME"/code/lean/*|"$HOME"/code/nix/config/*) ;; *) cwd=$HOME/code/lean ;; esac
       exec ${pkgs.util-linux}/bin/nsenter -t "$inner" --user --mount --pid --uts \
         --preserve-credentials --wdns="$cwd" ${paseo}/bin/paseo "$@"
     fi

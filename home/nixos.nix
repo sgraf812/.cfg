@@ -63,6 +63,7 @@ in
     nmap
     # nofib-analyse # see overlay
     # kdePackages.okular
+    unstable.paseo-desktop # client for the paseo daemon on chungus
     pavucontrol
     pmutils
     powertop

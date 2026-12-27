@@ -27,7 +27,6 @@ in
     ./private.nix
     ./modules/dconf.nix
     ./modules/kitty.nix
-    ./modules/paseo-tunnel.nix
     ./modules/rclone.nix
   ];
 

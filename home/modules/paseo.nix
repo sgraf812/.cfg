@@ -2,7 +2,7 @@
 # this user can reach. The daemon, its agents and its terminals run in aiSandbox
 # and can write to ~/code/lean.
 #
-# Clients connect through paseo-tunnel.nix.
+# Clients connect through the relay. To add one, run `paseo daemon pair`.
 { pkgs, inputs, aiSandboxUnscoped, ... }:
 
 let

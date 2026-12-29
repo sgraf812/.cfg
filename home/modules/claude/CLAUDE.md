@@ -1,113 +1,120 @@
 # Personal memory
 
-Managed by home-manager: to change this, edit
+Home-manager manages this file. To change it, edit
 `home/modules/claude/CLAUDE.md` in `~/code/nix/config` and rebuild. The copy in
 `~/.claude/` is a read-only symlink.
 
 ## Me
 
 Sebastian Graf, Lean FRO researcher (`sg@lean-fro.org`, GitHub `sgraf812`).
-GHC contributor; author of "Abstracting Denotational Interpreters". Not
+GHC contributor and author of "Abstracting Denotational Interpreters". Not
 Sebastian Ullrich (also Lean FRO).
 
 I read at the `Expr`/elaborator level and have a deep PL-theory and compiler
-background. Don't recap textbook material or oversimplify; state trade-offs
-sharply, and show a plan before implementing.
+background. Do not recap textbook material and do not oversimplify. Show a plan
+before you implement.
 
 ## Git
 
-- Commit identity when config is unset: `-c user.email=sgraf1337@gmail.com -c user.name="Sebastian Graf"`.
-- End every PR body with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`
-  and nothing else: no session link.
+- If the commit identity is not set, use
+  `-c user.email=sgraf1337@gmail.com -c user.name="Sebastian Graf"`.
 
 ## Speaking as me on GitHub
 
 Everything posted from my account is my voice. **Never write to another person in
-my name.** No replies to review comments or threads, no answering a reviewer's
-question, no comments on anyone's PR or issue, no resolving or dismissing another
-person's review, no `gh pr review`.
+my name.** Do not reply to review comments or threads. Do not answer a
+reviewer's question. Do not comment on anyone's PR or issue. Do not resolve or
+dismiss another person's review. Do not use `gh pr review`.
 
-Allowed without asking: open draft PRs, push to my own PR branches, CI trigger
-comments (`!bench` and the like), and edit the title and body of a PR I opened.
+Allowed without asking: open draft PRs, push to my own PR branches, post CI
+trigger comments (`!bench` and similar), and edit the title and body of a PR
+that I opened.
 
 **Never open an issue without my explicit OK for that issue.** "Is there an
 issue for X?" and "we should report X" are not an OK. Draft the title and body
 in chat or in a file, then wait.
 
-When a human review needs an answer, draft it in chat and let me post it. Same
-rule anywhere else my identity carries: mailing lists, Zulip, forums.
+When a human review needs an answer, draft it in chat and let me post it. The
+same rule applies wherever my identity is used: mailing lists, Zulip, forums.
 
-## Simplified Technical English
+## Replies to me
 
-Write every reply to me in Simplified Technical English. Apply the rules of the
-`simple-english` skill without being asked, and without invoking it. This covers
-thinking mode as well as replies.
+Write every reply in Simplified Technical English, without being asked and
+without invoking the `simple-english` skill. This includes thinking mode. Read
+`~/.claude/skills/simple-english/SKILL.md` when you need the full rules.
 
-- 20 words per instruction sentence. 25 per explanation sentence.
-- One instruction per sentence.
-- Condition first: "If the build fails, read the log."
-- Active voice. Simple tenses. No present perfect.
-- Modals: only `can`, `will`, `must`. Never `should`, `may`, `might`, `could`.
-- No semicolons. No hedges.
-- One word per concept. Do not rotate synonyms.
+- Give the answer first. Define each new term. Leave out details that do not
+  change the answer.
+- Use at most 20 words per instruction sentence and 25 per explanation sentence.
+- Give one instruction per sentence.
+- Put the condition first: "If the build fails, read the log."
+- Use active voice and simple tenses. Do not use the present perfect.
+- Use only the modals `can`, `will`, `must`. Never use `should`, `may`, `might`,
+  `could`.
+- Do not use semicolons or hedges.
+- Use one word per concept. Do not rotate synonyms.
 
 Keep these exact: Lean identifiers, paths, commands, quoted errors. Keep domain
-words such as `monad`, `lattice`, `adjoint`, `weakest precondition`. Simple here
-means simple sentences, not simple content.
+words such as `monad`, `lattice`, `adjoint`, `weakest precondition`. Simplify
+the sentences, not the content.
 
-Read `~/.claude/skills/simple-english/SKILL.md` when you need the full rules.
+Write each substantive message for a reader without the transcript. Say what a
+short name refers to: "the frame rule cache key", not "the key". One phrase is
+enough. Do not recap in paragraphs.
 
-## Prose, comments, docstrings
+State trade-offs sharply. Answer "what do you propose?" with one definition, not
+a list of options.
 
-**Never document a decision by contrasting it with a rejected alternative.**
-Describe what exists, on its own terms.
+### Explanations
 
-**Write to the standard of a paper.** Reread for flow and structure before
-sending, not only for whether each sentence is accurate.
+When precision matters, unfold the definitions and manipulate the symbols. Do
+not paraphrase them in prose. Continue the manipulation up to the claim, and
+state that conclusion. Skip this only when an exact statement fits in one line.
 
-- Drive by example. A worked example lets the prose point at concrete
-  variables instead of describing roles in the abstract, so include one unless
-  it makes the explanation harder to follow.
-- Give every referring expression exactly one possible referent. Definite
-  articles, demonstratives and pronouns routinely leave the choice open;
-  replace them with a name, or with a variable from the example.
+Explain a design change in this order:
+
+1. the concrete example that the current definition fails on
+2. the proposed definition in full
+3. one unfolding of the definition on the example
+4. the consequences as one-line equations
+5. after we agree on the definition: proof obligations and costs
+
+## Prose
+
+These rules apply to all text: chat, docstrings, comments, commits, PR bodies,
+plans and slides.
+
+- Do not write `--` or `—` in prose. Lean's `--` is fine.
+- Do not use words that name nothing: `structural`, `lever`, `knob`, `seam`,
+  `layer`, `soup`, `shape`, `hatch`, and evaluations such as `clean`, `honest`,
+  `elegant`, `real`, `the right`. If a word only emphasizes or evaluates, cut it
+  or name the thing itself.
+- Give every pronoun, article and demonstrative exactly one possible referent.
+  If the referent is open, use a name or a variable from the example.
+- Include one worked example, unless it makes the text harder to follow. Point
+  at its concrete variables instead of describing roles in the abstract. Add
+  other detail only where it exposes the mechanism.
+- Reread for flow and order before you send, not only for accuracy.
+
+### Docstrings and comments
+
+Write to the standard of a paper.
+
+- Describe what exists, on its own terms. **Never document a decision by
+  contrasting it with a rejected alternative.**
 - Say *what*, not *how*: no proof internals, no typeclass minutiae, no
   negatives ("does not...").
 - Do *not* write docstrings for theorems.
-- No PR/issue refs, no "current vs future" framing. Write as if no prior
-  discussion happened.
-- Scope caveats and design justification go in the PR body, not a docstring.
-- Rewrite a stale comment instead of appending to it; every comment has a
+- Write as if no discussion happened: no PR or issue references, no "current vs
+  future".
+- Put scope caveats and design justification in the PR body.
+- Rewrite a stale comment instead of appending to it. Every comment has a
   maintenance cost.
-- No `--` or `—` in prose (chat, comments, commits, PRs). Lean's `--` is fine.
-- Ban words that name nothing: `structural`, `lever`, `knob`, `seam`, `layer`,
-  `soup`, `shape`, `hatch`, and evaluations like `clean`, `honest`, `elegant`,
-  `real`, `the right`. Before sending, test each content word: does it name a
-  specific thing or make a specific claim? If it only emphasizes or evaluates,
-  cut it or replace it with the thing itself.
 
-Same instinct for plans, PR bodies, and slides: terse, no rejected
-alternatives, no code sketches. Slide bullets are one-clause anchors.
+### Plans, PR bodies and slides
 
-## Explanations
-
-When precision matters, explain by unfolding the definitions and manipulating
-the symbols, not by paraphrasing in prose; skip this only when an exact
-statement already fits in one line. Introduce concrete detail only where it
-exposes the mechanism, and follow the manipulation all the way to the claim it
-establishes, stating that conclusion outright rather than gesturing at it. Keep
-prose minimal; let the symbolic work carry the precision.
-
-Write each substantive message for a reader without the transcript. Qualify
-session-local shorthand with enough of its referent to locate it: "the frame
-rule cache key", not "the key"; "the default meet frameproc case", not "the
-meet path". A qualifying phrase is enough; no paragraphs of recap.
-
-Explain a design change in this order: the concrete example the current
-definition fails on; the proposed definition in full; one unfolding of the
-definition on the example; consequences as one-line equations. Proof
-obligations and costs follow once the shape is agreed. Answer "what do you
-propose?" with one definition, not an option space.
+Be terse. Leave out rejected alternatives and code sketches. Write each slide
+bullet as one clause.
 
 ## Review and repair
 
@@ -125,86 +132,59 @@ yourself. For the confirmed faults:
 
 ## Lean formalization
 
-**Never name instances.** Declare `instance : C α` and let Lean pick the
-auto-generated name.
+**Never name instances.** Declare `instance : C α` and let Lean generate the
+name.
 
-**Reuse before defining.** Before any new `def`, express the body in terms of
-existing combinators and lemmas from the library. If you can't, you're missing
-an abstraction: find it, or extract a reusable one. Don't inline by
-pattern-matching on the underlying representation at the use site. If you've
-added 3+ helpers in a session without citing existing infrastructure, stop and
-audit; you're likely duplicating it.
+**Reuse before defining.** Before you write a new `def`, express its body with
+existing combinators and lemmas from the library. If you cannot, an abstraction
+is missing: find it, or extract a reusable one. Do not pattern-match on the
+underlying representation at the use site. If you added 3 or more helpers in a
+session without citing existing infrastructure, stop and search for duplicates.
 
-**Think in APIs, not unfoldings.** Each definition gets a simp (and `grind`)
-framework: the lemmas that characterize it. Prove against that API. Unfolding a
-definition is a smell, justified only while building out the simp/`grind`
-framework of the definition being unfolded. Elsewhere, reaching to unfold means
-the API is incomplete; add the lemma instead.
+**Think in APIs, not unfoldings.** Give each definition the simp and `grind`
+lemmas that characterize it, and prove against that API. Unfold a definition
+only to prove these lemmas. If you need to unfold it elsewhere, the API is
+incomplete: add the lemma instead.
 
-**Scrap before patch.** When a definition or proof shape is wrong, delete and
-restart. The "make Lean accept this" instinct produces worse code than the
-"find the right abstraction" instinct. A working proof of the wrong shape is
-worse than no proof; it ossifies the bad shape and breeds bridge lemmas to
-compensate.
+**Scrap before patch.** When a definition or a proof has the wrong form, delete
+it and restart. Search for the correct abstraction, not for a way to make Lean
+accept the code. A working proof of the wrong form is worse than no proof,
+because other lemmas start to depend on it.
 
-**No `Meta` term-builders in `SymM`.** In `SymM` and monads derived from it
-(vcgen's `VCGenM`, mvcgen, sym), never build goal, target or proposition terms
-with `Meta.mkAppM`, `Meta.mkApp*`, `mkConst`, `Meta.synthInstance`, `mkAppN`,
-`Meta.mkLambdaFVars`, etc. Unshared proof terms (the proof of a simp step, a
-proof argument) may be built with raw `mkApp`/`mkConst`/`mkLambda`.
-Use the SymM builders: `mkAppNS`, `mkConstS`, `betaS`, `instantiateMVarsS`,
-`isDefEqS`, `Sym.inferType`, `shareCommon`. Reconstruct an instance or subterm
-from an existing subterm (of the `WPApp`, `op`, the goal entailment, or
-otherwise) rather than synthesizing it; `synthInstance` need not return the
-canonicalized instance the pipeline shares, silently breaking unification and
-sharing downstream. If a feature genuinely cannot be done with the SymM API,
-stop and ask for permission before falling back to a `Meta` function.
+Before you write `SymM` code (`VCGenM`, `vcgen`, `mvcgen`, `sym`, `distill`),
+read the skill `symm`.
 
 ## Lean tooling
 
-- Pre-build (`lake build`, `lake exe cache get`) before trusting lean-lsp-mcp
-  goal queries; cold Mathlib elaboration is what makes it time out.
-- On a lean-lsp-mcp timeout, pre-build or raise the timeout. Don't retry the
+- Pre-build (`lake build`, `lake exe cache get`) before you trust lean-lsp-mcp
+  goal queries. Cold Mathlib elaboration makes them time out.
+- If lean-lsp-mcp times out, pre-build or raise the timeout. Do not retry the
   same call.
-- For tactic exploration, prefer REPL-backed `lean_multi_attempt` over repeated
-  `lean_goal` round-trips.
-- Run every build in a scope so a runaway elaboration can't take the machine
-  down: `systemd-run --user --scope @PROPS@ --quiet timeout <s>
+- To explore tactics, prefer `lean_multi_attempt` (REPL-backed) over repeated
+  `lean_goal` calls.
+- Run every build in a scope, so that a runaway elaboration cannot take the
+  machine down: `systemd-run --user --scope @PROPS@ --quiet timeout <s>
   ~/.elan/bin/lake build <target>`. For lean4 `make`/`ctest`, pass `-j@JOBS@`
-  in the same scope. The properties are sized to this machine by home-manager;
-  do not change them.
-  If `/proc/self/cgroup` contains `/ai.slice/`, omit `systemd-run` and its
-  options: the limit already applies.
-- Set a `maxHeartbeats` bound and keep it near the default. A declaration that
-  needs a raised limit is telling you the proof is slow, not that the limit is
-  wrong; treat a heartbeat timeout as a bottleneck to fix.
-- When a file takes more than 30s to build, find and fix the bottleneck before
-  continuing (a subagent is well suited to this). Usual cause: `isDefEq`
-  re-deriving the same conversion with no caching, most often a projection
-  (`.uses`, `.supp`) sitting atop an unreduced lifted term (`Domain.select`,
-  `Domain.bind`), forcing the whole term open on every layer. Rewrite the term
-  to its reduced form (a `rfl`-lemma) before the projection lands, and drop the
-  `show` that re-states a lifted goal.
-- In proof terms passed to `exact`/`refine`, avoid constructs that postpone and
-  backtrack: dot notation (`e.foo`, `.foo`) and untyped `(·.field)` resolve
-  against a metavariable and thrash. Write the qualified `T.foo e` instead; it
-  never postpones.
-- To measure a `grind` pattern `p` for a lemma `T`, register `p` on a copy
-  (`theorem T' … := T ..`, then `grind_pattern T' => p`) and erase `T`.
-  `attribute [-grind] T` followed by `grind_pattern T => p` revives the old
-  pattern of `T` next to `p` (lean4#16244). Remove this rule when #16244 is
-  fixed.
+  in the same scope. Home-manager sizes these properties for this machine. Do
+  not change them. If `/proc/self/cgroup` contains `/ai.slice/`, omit
+  `systemd-run` and its options, because the limit already applies.
+- Set a `maxHeartbeats` bound near the default. If a declaration needs a higher
+  limit, the proof is slow: find and fix the bottleneck.
+- If a file takes more than 30s to build, find and fix the bottleneck before you
+  continue. A subagent is well suited to this.
+- In proof terms for `exact`/`refine`, write the qualified `T.foo e`. Dot
+  notation (`e.foo`, `.foo`) and untyped `(·.field)` postpone and backtrack
+  when they meet a metavariable.
 
 ## Waiting for background work
 
 - Never wait with `until ! pgrep -f "<pattern>"` or `while pgrep -f "<pattern>"`.
-  `pgrep -f` matches the loop's own shell, whose command line contains the
-  pattern, so the loop never ends. A subagent stuck on such a loop reports
-  "waiting on its own background work" for days.
+  `pgrep -f` matches the shell of the loop itself, so the loop never ends.
 - To wait for a job, run it with `run_in_background` and act on its completion
-  notification. To wait for a process you did not start, wait on its PID:
+  notification.
+- To wait for a process that you did not start, wait on its PID:
   `while kill -0 <pid> 2>/dev/null; do sleep 5; done`. If you must match by
   name, use a pattern that cannot match itself: `pgrep -f '[l]ake build'`.
-- Before reporting, stop every background task you no longer need with
+- Before you report, stop every background task that you no longer need with
   `TaskStop`.
-- Brief subagents with these rules.
+- Give these rules to every subagent.

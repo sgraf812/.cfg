@@ -8,10 +8,12 @@ import base64
 import fnmatch
 import http.client
 import json
+import os
 import re
 import sys
 import urllib.parse
 
+REPO = re.compile(r"([A-Za-z0-9-]+)/(?!\.\.?$)[A-Za-z0-9._-]+")
 COMMAND = re.compile(rb"([0-9a-f]{40,64}) ([0-9a-f]{40,64}) ([^\0\n]+)")
 SHALLOW = re.compile(rb"shallow [0-9a-f]{40,64}\n?")
 CHUNK = 1 << 16
@@ -68,6 +70,11 @@ def read_commands():
         commands.append((match[2], match[3]))
 
 
+def branch_globs(policy, repo):
+    return [glob for pattern, globs in policy["repos"].items()
+            if fnmatch.fnmatchcase(repo, pattern) for glob in globs]
+
+
 def refusal(new, ref, globs):
     if not ref.startswith(b"refs/heads/"):
         return "the push broker accepts only branches"
@@ -105,32 +112,49 @@ def body(raw):
 
 class GitHub:
     def __init__(self, policy, repo):
-        url = urllib.parse.urlsplit(policy["url"])
-        connection = {
-            "https": http.client.HTTPSConnection,
-            "http": http.client.HTTPConnection,
-        }[url.scheme]
-        self.connect = lambda: connection(url.netloc, timeout=600)
-        self.path = f"{url.path}/{repo}.git"
-        with open(policy["tokenFile"]) as f:
+        self.policy = policy
+        self.repo = repo
+        owner = repo.partition("/")[0]
+        with open(os.path.join(policy["tokenDir"], owner)) as f:
             token = f.read().strip()
         login = base64.b64encode(f"x-access-token:{token}".encode()).decode()
         self.headers = {
             "Authorization": f"Basic {login}",
-            "User-Agent": "git/git-push-broker",
+            "User-Agent": "git-push-broker",
         }
 
-    def request(self, method, path, **kwargs):
-        headers = self.headers | kwargs.pop("headers", {})
-        connection = self.connect()
-        connection.request(method, self.path + path, headers=headers, **kwargs)
-        response = connection.getresponse()
+    def request(self, method, base, path, headers={}, **kwargs):
+        url = urllib.parse.urlsplit(base)
+        connection = {
+            "https": http.client.HTTPSConnection,
+            "http": http.client.HTTPConnection,
+        }[url.scheme](url.netloc, timeout=600)
+        connection.request(
+            method, url.path + path, headers=self.headers | headers, **kwargs)
+        return connection.getresponse()
+
+    def git_request(self, method, path, **kwargs):
+        response = self.request(
+            method, self.policy["url"], f"/{self.repo}.git{path}", **kwargs)
         if response.status != 200:
             raise Refused(f"GitHub answers HTTP {response.status}")
         return response
 
+    def current_name(self):
+        """The name of the repository. GitHub also serves a repository under
+        its former names."""
+        path = f"/repos/{self.repo}"
+        for _ in range(3):
+            response = self.request("GET", self.policy["apiUrl"], path)
+            if response.status == 200:
+                return json.load(response)["full_name"]
+            if response.status != 301:
+                break
+            path = urllib.parse.urlsplit(response.headers["Location"]).path
+        raise Refused(f"the GitHub API answers HTTP {response.status}")
+
     def advertisement(self):
-        data = self.request(
+        data = self.git_request(
             "GET", "/info/refs?service=git-receive-pack").read()
         prefix = pkt(b"# service=git-receive-pack\n") + b"0000"
         if not data.startswith(prefix):
@@ -138,7 +162,7 @@ class GitHub:
         return data.removeprefix(prefix)
 
     def receive_pack(self, raw):
-        return self.request(
+        return self.git_request(
             "POST", "/git-receive-pack", body=body(raw), encode_chunked=True,
             headers={
                 "Content-Type": "application/x-git-receive-pack-request",
@@ -154,10 +178,13 @@ def main():
     repo = client_in.readline(300).decode(errors="replace")
     repo = repo.removesuffix("\n").removesuffix("/").removesuffix(".git")
     try:
-        globs = policy["repos"].get(repo)
-        if globs is None:
+        globs = REPO.fullmatch(repo) and branch_globs(policy, repo)
+        if not globs:
             raise Refused("the push broker does not accept this repository")
         github = GitHub(policy, repo)
+        # The globs apply to the current name.
+        if (name := github.current_name()) != repo:
+            raise Refused(f"this repository is {name}, change the remote")
         send(github.advertisement())
     except (Refused, OSError, http.client.HTTPException) as e:
         log(f"{repo}: {e}")

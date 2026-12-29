@@ -1,6 +1,6 @@
 # Lets the processes in aiSandbox push to the GitHub branches in
 # services.gitPushBroker.repos. The broker runs outside the sandbox and holds
-# the token. It accepts no tags and no deletions.
+# the tokens. It accepts no tags and no deletions.
 { config, pkgs, lib, ... }:
 
 let
@@ -9,8 +9,9 @@ let
   python = "${pkgs.python3}/bin/python3 -I";
 
   policy = pkgs.writeText "git-push-broker.json" (builtins.toJSON {
-    inherit (cfg) repos tokenFile;
+    inherit (cfg) repos tokenDir;
     url = "https://github.com";
+    apiUrl = "https://api.github.com";
   });
 
   remoteHelper = pkgs.writeShellScriptBin "git-remote-broker" ''
@@ -24,17 +25,24 @@ in
     repos = lib.mkOption {
       type = lib.types.attrsOf (lib.types.listOf lib.types.str);
       default = { };
-      example = { "leanprover/lean4" = [ "sg/*" ]; };
+      example = {
+        "leanprover/lean4" = [ "sg/*" ];
+        "sgraf812/*" = [ "*" ];
+      };
       description = ''
-        Globs of the branches that each GitHub repository accepts. `*` matches
-        every string, including `/`.
+        Maps globs of GitHub repositories to globs of the branches that they
+        accept. A repository accepts the branches of all entries that match it.
+        `*` matches every string, including `/`.
       '';
     };
 
-    tokenFile = lib.mkOption {
+    tokenDir = lib.mkOption {
       type = lib.types.str;
-      default = "${config.home.homeDirectory}/.config/git-push-broker/token";
-      description = "File with a GitHub token that has `Contents: write`.";
+      default = "${config.home.homeDirectory}/.config/git-push-broker";
+      description = ''
+        Directory with one GitHub token per repository owner, for example
+        `leanprover`. Each token has `Contents: write`.
+      '';
     };
 
     gitConfig = lib.mkOption {

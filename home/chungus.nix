@@ -18,6 +18,7 @@
       "leanprover/lean4" = [ "sg/*" ];
       "leanprover/downstream-lean4" = [ "sg/*" ];
       "leanprover/distillery" = [ "*" ];
+      "sgraf812/*" = [ "*" ];
     };
   };
 }

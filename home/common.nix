@@ -5,6 +5,7 @@
     modules/claude.nix
     modules/ai-sandbox.nix
     modules/ghc-dev.nix
+    modules/git-push-broker.nix
     modules/kakoune.nix
     modules/lazygit.nix
     modules/rclone.nix

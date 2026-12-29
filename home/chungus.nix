@@ -11,4 +11,13 @@
 
   # chungus has no rclone.conf.
   services.rclone.enable = lib.mkForce false;
+
+  services.gitPushBroker = {
+    enable = true;
+    repos = {
+      "leanprover/lean4" = [ "sg/*" ];
+      "leanprover/downstream-lean4" = [ "sg/*" ];
+      "leanprover/distillery" = [ "*" ];
+    };
+  };
 }

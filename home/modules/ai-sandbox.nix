@@ -3,9 +3,12 @@
 # Claude, Codex (~/.codex) and Antigravity (~/.gemini) are writable.
 #
 # gh authenticates with the token in ~/.config/aiSandbox/github-token (mode 0600).
-{ pkgs, ... }:
+# git pushes to GitHub through git-push-broker.nix.
+{ config, pkgs, lib, ... }:
 
 let
+  broker = config.services.gitPushBroker;
+
   aiSandbox = pkgs.writeShellScriptBin "aiSandbox" ''
     set -eu
     if [[ $(</proc/self/cgroup) != */ai.slice/* ]]; then
@@ -18,6 +21,7 @@ let
     ${pkgs.coreutils}/bin/mkdir -p -m 700 "$HOME/.codex" "$HOME/.gemini"
 
     runtime=''${XDG_RUNTIME_DIR:-/run/user/$(${pkgs.coreutils}/bin/id -u)}
+    ${lib.optionalString broker.enable ''${pkgs.coreutils}/bin/install -d -m 700 "$runtime/git-push-broker"''}
     token=$HOME/.config/aiSandbox/github-token
     if [ -r "$token" ]; then
       GITHUB_TOKEN=$(<"$token")
@@ -33,6 +37,7 @@ let
       --dev /dev \
       --proc /proc \
       --tmpfs "$runtime" \
+      ${lib.optionalString broker.enable ''--ro-bind "$runtime/git-push-broker" "$runtime/git-push-broker" --setenv GIT_PUSH_BROKER "$runtime/git-push-broker/socket" --setenv GIT_CONFIG_SYSTEM ${broker.gitConfig}''} \
       --bind "$state/home" /home \
       --bind "$HOME/.elan" "$HOME/.elan" \
       --ro-bind "$HOME/.nix-profile" "$HOME/.nix-profile" \

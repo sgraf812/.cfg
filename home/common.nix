@@ -172,6 +172,8 @@
     shellAliases = {
       cdc = "cd ~/code/nix/config";
       cld = "aiSandbox claude";
+      cdx = "aiSandbox codex";
+      agv = "aiSandbox agy";
       nix-zsh = "nix-shell --command zsh";
       nix-stray-roots = "nix-store --gc --print-roots | egrep -v '^(/nix/var|/run/\\w+-system|\\{memory)' | cut -d' ' -f1";
       tmux-display = "export DISPLAY=$(tmux show-env | sed -n 's/^DISPLAY=//p')";

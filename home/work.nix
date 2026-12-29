@@ -10,6 +10,8 @@
 
   home.packages = with pkgs; [
     unstable.claude-code
+    unstable.codex
+    unstable.antigravity-cli
   ];
 
   programs.git.settings.user.email = "sgraf1337@gmail.com";

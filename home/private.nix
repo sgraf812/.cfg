@@ -34,6 +34,8 @@ in
 
   home.packages = with pkgs; [
     unstable.claude-code
+    unstable.codex
+    unstable.antigravity-cli
     cabal2nix
     cabal-install
     gdb

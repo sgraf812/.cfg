@@ -1,6 +1,6 @@
 # aiSandbox [BWRAP_OPTION..] CMD: run CMD in a bubblewrap sandbox in ai.slice.
-# $PWD, ~/code/lean/lean4, ~/code/nix/config, ~/.elan, ~/.cache and the Claude
-# state are writable.
+# $PWD, ~/code/lean/lean4, ~/code/nix/config, ~/.elan, ~/.cache and the state of
+# Claude, Codex (~/.codex) and Antigravity (~/.gemini) are writable.
 #
 # gh authenticates with the token in ~/.config/aiSandbox/github-token (mode 0600).
 { pkgs, ... }:
@@ -15,6 +15,7 @@ let
     state=/tmp/aiSandbox-$USER
     # Fails if another user owns the directory.
     ${pkgs.coreutils}/bin/install -d -m 700 "$state" "$state/tmp" "$state/home"
+    ${pkgs.coreutils}/bin/mkdir -p -m 700 "$HOME/.codex" "$HOME/.gemini"
 
     runtime=''${XDG_RUNTIME_DIR:-/run/user/$(${pkgs.coreutils}/bin/id -u)}
     token=$HOME/.config/aiSandbox/github-token
@@ -44,6 +45,8 @@ let
       --bind-try "$HOME/code/lean/lean4" "$HOME/code/lean/lean4" \
       --bind-try "$HOME/code/nix/config" "$HOME/code/nix/config" \
       --bind "$HOME/.claude" "$HOME/.claude" \
+      --bind "$HOME/.codex" "$HOME/.codex" \
+      --bind "$HOME/.gemini" "$HOME/.gemini" \
       --bind "$HOME/.cache" "$HOME/.cache" \
       --bind "$HOME/.claude.json" "$HOME/.claude.json" \
       --bind "$PWD" "$PWD" \

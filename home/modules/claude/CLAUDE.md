@@ -109,6 +109,20 @@ definition on the example; consequences as one-line equations. Proof
 obligations and costs follow once the shape is agreed. Answer "what do you
 propose?" with one definition, not an option space.
 
+## Review and repair
+
+After a large feature passes its tests, start one new agent. It gets the task
+and the code, but no opinion, and reports at most three faults. Check each fault
+yourself. For the confirmed faults:
+
+1. Before you edit, write one sentence: the assumption of the code that the
+   faults break. Find a second input that breaks it in a different way.
+2. Change the code so that the assumption is no longer necessary. Do not add a
+   condition, a flag or a field that only the failing input needs. If you find
+   no such change, report the fault and leave it open.
+3. Keep every result and every error that the task or an existing test requires.
+4. Add all inputs as tests.
+
 ## Lean formalization
 
 **Never name instances.** Declare `instance : C α` and let Lean pick the
